@@ -18,4 +18,14 @@ export class TransactionController {
     const data = await this.service.getBalance();
     return { success: true, data };
   }
+
+  async exportCsv(query: ListTransactionsInput) {
+    const csv = await this.service.exportCsv(query);
+    return new Response(csv, {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="transactions.csv"',
+      },
+    });
+  }
 }

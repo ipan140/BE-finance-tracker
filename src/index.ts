@@ -2,10 +2,13 @@ import { cors } from '@elysiajs/cors';
 import { swagger } from '@elysiajs/swagger';
 import { Elysia } from 'elysia';
 import { fetchPricesJob } from './jobs/fetch-prices.job';
+import { processRecurringJob } from './jobs/process-recurring.job';
 import { authGuard, authRoutes } from './modules/auth';
 import { budgetRoutes } from './modules/budgets';
 import { dashboardRoutes } from './modules/dashboard';
 import { portfolioRoutes } from './modules/portfolio';
+import { recurringRoutes } from './modules/recurring';
+import { savingsGoalRoutes } from './modules/savings-goals';
 import { transactionRoutes } from './modules/transactions';
 import { webhookRoutes } from './modules/webhooks';
 
@@ -35,6 +38,7 @@ const app = new Elysia()
   )
   .get('/health', () => ({ status: 'ok', timestamp: new Date().toISOString() }))
   .use(fetchPricesJob)
+  .use(processRecurringJob)
   .group('/api/v1', (api) =>
     api
       .use(authRoutes)
@@ -44,6 +48,8 @@ const app = new Elysia()
           .use(authGuard)
           .use(dashboardRoutes)
           .use(budgetRoutes)
+          .use(savingsGoalRoutes)
+          .use(recurringRoutes)
           .use(transactionRoutes)
           .use(portfolioRoutes)
       )
