@@ -11,4 +11,8 @@ export class TransactionService {
   async listTransactions(query: ListTransactionsInput) {
     return this.repo.findMany(query);
   }
+
+  async getBalance() {
+    return this.repo.getBalanceSummary();
+  }
 }

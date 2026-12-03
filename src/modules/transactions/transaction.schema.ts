@@ -13,6 +13,9 @@ export const createTransactionBody = t.Object({
 export const listTransactionsQuery = t.Object({
   type: t.Optional(t.Union([t.Literal('INCOME'), t.Literal('EXPENSE')])),
   category: t.Optional(t.String()),
+  search: t.Optional(t.String()),
+  startDate: t.Optional(t.String({ format: 'date-time' })),
+  endDate: t.Optional(t.String({ format: 'date-time' })),
   page: t.Optional(t.Numeric({ minimum: 1, default: 1 })),
   limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100, default: 20 })),
 });

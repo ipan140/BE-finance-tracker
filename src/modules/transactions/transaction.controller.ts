@@ -13,4 +13,9 @@ export class TransactionController {
     const result = await this.service.listTransactions(query);
     return { success: true, ...result };
   }
+
+  async balance() {
+    const data = await this.service.getBalance();
+    return { success: true, data };
+  }
 }

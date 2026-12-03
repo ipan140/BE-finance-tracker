@@ -55,6 +55,18 @@ model User {
   updatedAt    DateTime @updatedAt
 }
 
+model Budget {
+  id        String   @id @default(cuid())
+  category  String
+  month     Int
+  year      Int
+  limit     Decimal  @db.Decimal(18, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([category, month, year])
+}
+
 model WebhookLog {
   id         String   @id @default(cuid())
   provider   String

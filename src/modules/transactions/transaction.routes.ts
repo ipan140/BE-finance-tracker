@@ -5,6 +5,7 @@ import { createTransactionBody, listTransactionsQuery } from './transaction.sche
 const controller = new TransactionController();
 
 export const transactionRoutes = new Elysia({ prefix: '/transactions' })
+  .get('/balance', () => controller.balance())
   .get('/', ({ query }) => controller.list(query), {
     query: listTransactionsQuery,
   })

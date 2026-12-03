@@ -24,6 +24,23 @@ export class TransactionRepository {
     const where = {
       ...(query.type ? { type: query.type } : {}),
       ...(query.category ? { category: query.category } : {}),
+      ...(query.search
+        ? {
+            OR: [
+              { merchant: { contains: query.search, mode: 'insensitive' as const } },
+              { description: { contains: query.search, mode: 'insensitive' as const } },
+              { category: { contains: query.search, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
+      ...(query.startDate || query.endDate
+        ? {
+            occurredAt: {
+              ...(query.startDate ? { gte: new Date(query.startDate) } : {}),
+              ...(query.endDate ? { lte: new Date(query.endDate) } : {}),
+            },
+          }
+        : {}),
     };
 
     const [items, total] = await Promise.all([
@@ -44,6 +61,28 @@ export class TransactionRepository {
         total,
         totalPages: Math.ceil(total / limit),
       },
+    };
+  }
+
+  async getBalanceSummary() {
+    const grouped = await prisma.transaction.groupBy({
+      by: ['type'],
+      _sum: { amount: true },
+    });
+
+    let totalIncome = 0;
+    let totalExpense = 0;
+
+    for (const row of grouped) {
+      const amount = Number(row._sum.amount ?? 0);
+      if (row.type === 'INCOME') totalIncome = amount;
+      if (row.type === 'EXPENSE') totalExpense = amount;
+    }
+
+    return {
+      totalIncome,
+      totalExpense,
+      currentBalance: totalIncome - totalExpense,
     };
   }
 }

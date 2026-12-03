@@ -3,6 +3,7 @@ import { swagger } from '@elysiajs/swagger';
 import { Elysia } from 'elysia';
 import { fetchPricesJob } from './jobs/fetch-prices.job';
 import { authGuard, authRoutes } from './modules/auth';
+import { budgetRoutes } from './modules/budgets';
 import { dashboardRoutes } from './modules/dashboard';
 import { portfolioRoutes } from './modules/portfolio';
 import { transactionRoutes } from './modules/transactions';
@@ -42,6 +43,7 @@ const app = new Elysia()
         protectedApi
           .use(authGuard)
           .use(dashboardRoutes)
+          .use(budgetRoutes)
           .use(transactionRoutes)
           .use(portfolioRoutes)
       )
