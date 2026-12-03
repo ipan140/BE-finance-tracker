@@ -1,0 +1,16 @@
+import { TransactionService } from './transaction.service';
+import type { CreateTransactionInput, ListTransactionsInput } from './transaction.schema';
+
+export class TransactionController {
+  constructor(private readonly service = new TransactionService()) {}
+
+  async create(body: CreateTransactionInput) {
+    const data = await this.service.createTransaction(body);
+    return { success: true, data };
+  }
+
+  async list(query: ListTransactionsInput) {
+    const result = await this.service.listTransactions(query);
+    return { success: true, ...result };
+  }
+}

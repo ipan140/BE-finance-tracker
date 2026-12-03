@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum AssetType {
+  GOLD
+  STOCK
+  MUTUAL_FUND
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  type        TransactionType
+  amount      Decimal         @db.Decimal(18, 2)
+  category    String
+  merchant    String?
+  description String?
+  source      String          @default("MANUAL")
+  occurredAt  DateTime        @default(now())
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([occurredAt])
+  @@index([type, category])
+}
+
+model PortfolioAsset {
+  id           String    @id @default(cuid())
+  symbol       String    @unique
+  name         String
+  type         AssetType
+  quantity     Decimal   @db.Decimal(18, 6)
+  avgBuyPrice  Decimal   @db.Decimal(18, 2)
+  currentPrice Decimal   @db.Decimal(18, 2)
+  lastSyncedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model WebhookLog {
+  id         String   @id @default(cuid())
+  provider   String
+  rawPayload String
+  parsedOk   Boolean  @default(false)
+  error      String?
+  createdAt  DateTime @default(now())
+}
