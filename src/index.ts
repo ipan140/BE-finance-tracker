@@ -18,6 +18,7 @@ const app = new Elysia()
   .use(cors())
   .use(
     swagger({
+      path: '/docs',
       documentation: {
         info: {
           title: 'Finance Tracker API',

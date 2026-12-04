@@ -60,7 +60,7 @@ Setiap modul mengikuti pemisahan lapisan:
 ## Dokumentasi API (Swagger / Scalar)
 
 Setelah server berjalan, buka browser ke:
-- **Swagger UI:** `http://localhost:3000/swagger`
+- **Swagger UI:** `http://localhost:3000/docs`
 - **Health Check:** `http://localhost:3000/health`
 
 ## Endpoint Utama (`/api/v1`)
