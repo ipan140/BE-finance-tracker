@@ -1,4 +1,4 @@
-# Finance Tracker API
+# Finance Tracker API (FinTrack BE)
 
 Backend **Modular Monolith** dengan **Clean Layered Architecture (N-Tier)** menggunakan **Bun**, **Elysia**, **Prisma**, dan **PostgreSQL**.
 
@@ -11,16 +11,16 @@ src/
 │   ├── database.ts             # Koneksi Prisma + PostgreSQL adapter
 │   └── cache.ts                # In-memory TTL cache
 ├── jobs/
-│   ├── fetch-prices.job.ts     # @elysiajs/cron untuk sinkronisasi harga aset harian
+│   ├── fetch-prices.job.ts     # @elysiajs/cron untuk sinkronisasi harga aset harian (placeholder)
 │   └── process-recurring.job.ts# @elysiajs/cron untuk mencatat transaksi rutin bulanan
 └── modules/
     ├── auth/                   # JWT Auth (register, login, me, authGuard)
-    ├── budgets/                # Batas anggaran bulanan per kategori
+    ├── budgets/                # Batas anggaran bulanan per kategori (CRUD)
     ├── dashboard/              # Ringkasan pemasukan, pengeluaran & top kategori
-    ├── portfolio/              # Ringkasan & manajemen aset (emas, saham, reksa dana)
-    ├── recurring/              # Aturan transaksi rutin bulanan
-    ├── savings-goals/          # Target tabungan & progress deposit
-    ├── transactions/           # API uang masuk/keluar, saldo tabungan & export CSV
+    ├── portfolio/              # Ringkasan & manajemen aset (emas, saham, reksadana) (CRUD)
+    ├── recurring/              # Aturan transaksi rutin bulanan (CRUD)
+    ├── savings-goals/          # Target tabungan & progress deposit (CRUD)
+    ├── transactions/           # API uang masuk/keluar, saldo & export CSV (CRUD)
     └── webhooks/               # Endpoint penerima notifikasi mutasi bank/e-wallet
 ```
 
@@ -41,15 +41,17 @@ Setiap modul mengikuti pemisahan lapisan:
    ```
 
 2. **Konfigurasi environment:**
-   Salin `.env.example` menjadi `.env` lalu sesuaikan `DATABASE_URL` dan `JWT_SECRET`:
-   ```bash
-   cp .env.example .env
+   Buat file `.env` lalu sesuaikan `DATABASE_URL` dan `JWT_SECRET` (serta `PORT` jika port `3000` sedang dipakai):
+   ```env
+   DATABASE_URL="postgresql://postgres:PASSWORD@localhost:5432/finance_tracker"
+   JWT_SECRET="rahasia-jwt-anda"
+   PORT=3001
    ```
 
-3. **Generate Prisma Client & Migrasi Database:**
+3. **Generate Prisma Client & Sinkronisasi Database:**
    ```bash
-   bunx prisma generate
-   bunx prisma migrate dev --name init
+   bun run prisma generate
+   bun run prisma db push
    ```
 
 4. **Jalankan server development:**
@@ -59,29 +61,41 @@ Setiap modul mengikuti pemisahan lapisan:
 
 ## Dokumentasi API (Swagger / Scalar)
 
-Setelah server berjalan, buka browser ke:
-- **Swagger UI:** `http://localhost:3000/docs`
-- **Health Check:** `http://localhost:3000/health`
+Setelah server berjalan (misal di port `3001`), buka browser ke:
+- **Swagger UI:** `http://localhost:3001/docs`
+- **Health Check:** `http://localhost:3001/health`
 
 ## Endpoint Utama (`/api/v1`)
 
 | Method | Endpoint | Auth | Deskripsi |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/auth/register` | Public | Registrasi user baru |
-| `POST` | `/auth/login` | Public | Login & mendapatkan JWT |
+| `POST` | `/auth/register` | Public | Registrasi user baru & dapatkan JWT |
+| `POST` | `/auth/login` | Public | Login & dapatkan JWT |
 | `GET` | `/auth/me` | Bearer JWT | Profil user saat ini |
 | `GET` | `/dashboard` | Bearer JWT | Ringkasan cashflow & top pengeluaran |
-| `GET` | `/transactions` | Bearer JWT | Daftar transaksi (filter tanggal, search & pagination) |
+| `GET` | `/transactions` | Bearer JWT | Daftar transaksi (filter, search & pagination) |
 | `POST` | `/transactions` | Bearer JWT | Tambah transaksi manual (uang masuk/keluar) |
-| `GET` | `/transactions/balance` | Bearer JWT | Ringkasan total uang masuk, keluar & saldo tabungan |
+| `PATCH` | `/transactions/:id` | Bearer JWT | Edit data transaksi |
+| `DELETE` | `/transactions/:id` | Bearer JWT | Hapus transaksi |
+| `GET` | `/transactions/balance` | Bearer JWT | Ringkasan total uang masuk, keluar & saldo |
 | `GET` | `/transactions/export` | Bearer JWT | Export riwayat transaksi ke CSV |
 | `GET` | `/budgets` | Bearer JWT | Daftar anggaran bulanan & pemakaiannya |
 | `POST` | `/budgets` | Bearer JWT | Buat/update batas anggaran kategori |
+| `PATCH` | `/budgets/:id` | Bearer JWT | Edit batas anggaran |
+| `DELETE` | `/budgets/:id` | Bearer JWT | Hapus anggaran |
 | `GET` | `/savings-goals` | Bearer JWT | Daftar target tabungan & progress |
 | `POST` | `/savings-goals` | Bearer JWT | Buat target tabungan baru |
 | `POST` | `/savings-goals/:id/deposit` | Bearer JWT | Tambah saldo ke target tabungan |
+| `PATCH` | `/savings-goals/:id` | Bearer JWT | Edit target tabungan |
+| `DELETE` | `/savings-goals/:id` | Bearer JWT | Hapus target tabungan |
 | `GET` | `/recurring` | Bearer JWT | Daftar aturan transaksi rutin bulanan |
 | `POST` | `/recurring` | Bearer JWT | Buat aturan transaksi rutin bulanan |
-| `GET` | `/portfolio` | Bearer JWT | Ringkasan nilai aset & PnL |
+| `PATCH` | `/recurring/:id` | Bearer JWT | Edit aturan transaksi rutin |
+| `DELETE` | `/recurring/:id` | Bearer JWT | Hapus aturan transaksi rutin |
+| `GET` | `/portfolio` | Bearer JWT | Ringkasan nilai aset & unrealized PnL |
 | `POST` | `/portfolio/assets` | Bearer JWT | Tambah/update aset portofolio |
+| `PATCH` | `/portfolio/assets/:id` | Bearer JWT | Edit aset portofolio |
+| `DELETE` | `/portfolio/assets/:id` | Bearer JWT | Hapus aset portofolio |
 | `POST` | `/webhooks/bank-mutation` | Public | Terima notifikasi mutasi bank/e-wallet |
+
+> **Catatan Portfolio:** Method `syncMarketPrices()` di [portfolio.service.ts](./src/modules/portfolio/portfolio.service.ts) saat ini masih berupa placeholder; harga aset diinput/diperbarui melalui endpoint CRUD portofolio sampai API pasar eksternal (misal Twelve Data / Yahoo Finance) diintegrasikan.
